@@ -6,27 +6,29 @@ Libreria di **computer graphics scritta in Assembly x86 (MASM32)** per Windows, 
 
 ## Obiettivo
 
-Seguire il testo di riferimento (vedi [Riferimenti](#riferimenti)) per realizzare una libreria grafica completa partendo dalle basi: un frame buffer, i pixel, la generazione di linee, e poi gli argomenti dei capitoli successivi. Gli algoritmi del libro sono scritti in pseudocodice; qui vengono tradotti in assembly, un pezzo alla volta e provando ogni passo prima di passare al successivo.
+Seguire il testo di riferimento (vedi [Riferimenti](#riferimenti)) per realizzare una libreria grafica completa partendo dalle basi: un frame buffer, i pixel, la generazione di linee, i caratteri, e poi gli argomenti dei capitoli successivi. Gli algoritmi del libro sono scritti in pseudocodice; qui vengono tradotti in assembly, un pezzo alla volta e provando ogni passo prima di passare al successivo.
 
 Il frame buffer è indipendente dalle API di Windows: la GDI serve soltanto a mostrare il risultato nella finestra, così in futuro lo strato di visualizzazione si potrà sostituire (per esempio con OpenGL o DirectX) senza toccare gli algoritmi.
 
 ## Stato del progetto
 
-Fase iniziale, ma già funzionante: finestra Win32, frame buffer a 32 bit, pixel e linee.
+Fase iniziale, ma già funzionante: finestra Win32, frame buffer a 32 bit, pixel, linee e testo (caratteri a tratti e a matrice di punti). Il primo capitolo del libro è completo.
 
-![Test dei pixel](docs/img/test_1_pixel.png)
-![Test delle linee](docs/img/test_2_lines.png)
-![Test delle linee](docs/img/test_3_stroke.png)
+![Test dei pixel](docs/img/test_pixel.png)
+![Test delle linee](docs/img/test_lines.png)
+![Test dei caratteri a tratti](docs/img/test_3_stroke.png)
+![Test dei caratteri a matrice di punti](docs/img/test_4_matrix.png)
 
 ## Provalo subito
 
-Nella cartella [`bin`](bin) trovi due programmi di prova già compilati:
+Nella cartella [`bin`](bin) trovi quattro programmi di prova già compilati:
 
 | Programma | Cosa mostra |
 |---|---|
 | `bin/test_1_pixel.exe` | Due gradienti 256x256 identici: il primo disegnato con `PutPixel`, il secondo copiato leggendo il primo con `ReadPixel`. Se sono uguali, scrittura e lettura sono corrette. |
 | `bin/test_2_lines.exe` | Una raggiera di linee dal centro in tutte le direzioni (orizzontali, verticali, diagonali, inclinazioni intermedie), un punto singolo e due linee che escono dal buffer. |
-| `bin/test_3_stroke.exe` |  Una serie di stringhe di varie dimensioni disegnate con dei tratti usando `DrawLineDDA` per ogni tratto | `TestStroke ` |
+| `bin/test_3_stroke.exe` | Caratteri a tratti: alfabeto, cifre e punteggiatura a scale diverse (da 1 a 10) e una frase che esce dal buffer. |
+| `bin/test_4_matrix.exe` | Caratteri a matrice di punti: confronto con i tratti a scala 1, sovrapposizione dei due metodi (se coincidono si vede solo il verde), minuscole e una frase che esce dal buffer. |
 
 > Gli eseguibili non sono firmati digitalmente: Windows SmartScreen o l'antivirus potrebbero mostrare un avviso, come accade per molti programmi di piccoli sviluppatori. Se preferisci non eseguirli, compila tu stesso i sorgenti: in [`bin/README.md`](bin/README.md) trovi come riprodurre ciascun programma di prova.
 
@@ -39,11 +41,12 @@ Nella cartella [`bin`](bin) trovi due programmi di prova già compilati:
 | `PutPixel` | `src/FrameBuffer.asm` | Accende un pixel, con controllo dei limiti |
 | `ReadPixel` | `src/FrameBuffer.asm` | Legge il colore di un pixel |
 | `DrawLineDDA` | `src/Lines.asm` | Disegna un segmento con l'algoritmo DDA, in virgola fissa 16.16 |
-| `DrawCharStroke` | `src/Text.asm` | Disegna un carattere a segmenti |
-| `DrawStringStroke` | `src/Text.asm` | Disegna una stringa usando DrawCharStroke per ogni carattere nella stringa |
+| `DrawCharStroke` / `DrawStringStroke` | `src/Text.asm` | Disegnano un carattere o una stringa con il metodo a tratti (segmenti tracciati con `DrawLineDDA`), con scala intera |
+| `DrawCharMatrix` / `DrawStringMatrix` | `src/TextMatrix.asm` | Disegnano un carattere o una stringa con il metodo a matrice di punti (celle 8x8, dimensione fissa) |
 
-- I colori sono DWORD nel formato `AARRGGBB`: il canale alfa (`AA`) non è usato e si lascia a 0, quindi `00FF0000h` è rosso.
-- Al momento sono stati inseriti solamente i caratteri maiuscoli nella generazione dei font per i caratteri a tratto, quindi per creare o modificare i caratteri vedi [docs/StrokeFont.md](docs/StrokeFont.md).
+I colori sono DWORD nel formato `AARRGGBB`: il canale alfa (`AA`) non è usato e si lascia a 0, quindi `00FF0000h` è rosso.
+
+Per creare o modificare i caratteri, vedi [docs/StrokeFont.md](docs/StrokeFont.md) (metodo a tratti) e [docs/MatrixFont.md](docs/MatrixFont.md) (metodo a matrice di punti).
 
 ## Requisiti
 
@@ -67,7 +70,7 @@ AsmGraph/
 ├── AsmGraph.asm        punto d'ingresso, include tutti gli altri sorgenti
 ├── make.bat            compila il programma principale
 ├── bin/                eseguibili di prova già compilati e istruzioni per riprodurli
-├── docs/               Documentazione del software 
+├── docs/               guide per creare nuovi caratteri (StrokeFont.md, MatrixFont.md)
 │   └── img/            immagini per la documentazione
 ├── inc/                header comuni
 │   ├── CommonHeader.inc    include delle API Windows
@@ -76,15 +79,16 @@ AsmGraph/
 │   ├── constants.inc       costanti e stringhe
 │   ├── structs.inc         strutture dati
 │   ├── globals.inc         variabili globali
-│   └── StrokeFont.inc      tabella font caratteri
-
+│   ├── StrokeFont.inc      caratteri a tratti (dati e tabella)
+│   └── MatrixFont.inc      caratteri a matrice di punti (celle 8x8)
 ├── src/                sorgenti
 │   ├── WinMain.asm                 inizializzazione e ciclo dei messaggi
 │   ├── MainWndProc.asm             gestione dei messaggi della finestra
 │   ├── RegisterWindowMainClass.asm registrazione della classe finestra
 │   ├── FrameBuffer.asm             frame buffer, ClearBuffer, PutPixel, ReadPixel
 │   ├── Lines.asm                   generazione di linee (DDA)
-│   ├── Text.asm                    generazione di caratteri a tratti (tramite DDA)
+│   ├── Text.asm                    caratteri e stringhe a tratti
+│   ├── TextMatrix.asm              caratteri e stringhe a matrice di punti
 │   └── TestDraw.asm                disegni di prova
 └── res/                risorse (icone, menu, dialog)
 ```
@@ -101,10 +105,10 @@ Sviluppo **incrementale**: ogni funzione viene scritta e provata da sola prima d
 - [x] Frame buffer a dimensione fissa, `ClearBuffer`
 - [x] `PutPixel` e `ReadPixel`
 - [x] Generazione di linee con l'algoritmo DDA
-- [x] Generazione di caratteri a tratti tramite l'algoritmo DDA
-- [ ] Generazione di caratteri a matrice di punti
+- [x] Generazione di caratteri: metodo a tratti
+- [x] Generazione di caratteri: metodo a matrice di punti
 - [ ] Adattare la finestra alle dimensioni del buffer e gestire il ridimensionamento
-- [ ] Proseguire con i capitoli successivi del libro
+- [ ] Proseguire con il secondo capitolo del libro
 - [ ] Algoritmo di Bresenham (a conclusione del libro), con confronto con il DDA
 - [ ] Documentazione in italiano e in inglese
 

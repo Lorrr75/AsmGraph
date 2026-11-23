@@ -6,7 +6,8 @@ Eseguibili già compilati per vedere i risultati senza installare nulla. Ogni pr
 |---|---|---|---|
 | 1 | `test_1_pixel.exe` | Due gradienti 256x256 identici: il primo disegnato con `PutPixel`, il secondo copiato leggendo il primo con `ReadPixel` | `TestDraw` |
 | 2 | `test_2_lines.exe` | Una raggiera di linee dal centro in tutte le direzioni, un punto singolo e due linee che escono dal buffer (`DrawLineDDA`) | `TestLines` |
-| 2 | `test_3_stroke.exe` | Una serie di stringhe di varie dimensioni disegnate con dei tratti usando `DrawLineDDA` per ogni tratto | `TestStroke ` |
+| 3 | `test_3_stroke.exe` | Caratteri a tratti: alfabeto, cifre e punteggiatura a scale da 1 a 10 e una frase che esce dal buffer (`DrawStringStroke`) | `TestStroke` |
+| 4 | `test_4_matrix.exe` | Caratteri a matrice di punti confrontati con i tratti a scala 1, sovrapposizione dei due metodi, minuscole e una frase che esce dal buffer (`DrawStringMatrix`) | `TestMatrix` |
 
 ## Come riprodurli
 

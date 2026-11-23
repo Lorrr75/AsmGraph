@@ -128,3 +128,43 @@ TestStroke proc pFB:DWORD
 
 	ret
 TestStroke endp
+
+;
+; Prova dei caratteri a matrice di punti.
+; Da incollare in fondo a TestDraw.asm.
+;
+; - righe 1 e 2: alfabeto e cifre con la matrice (bianco) e con i tratti a scala 1 (azzurro),
+;   per confrontarli. Sono quasi uguali: l'unica differenza sono '!' e '?',
+;   ritoccati a mano nella matrice
+; - riga 3: sovrapposizione. La stringa e' disegnata prima con la matrice in rosso e poi
+;   con i tratti in verde nello stesso punto: se i due metodi coincidono, si vede solo il verde
+; - riga 4: minuscole (convertite in maiuscole)
+; - riga 5: una stringa che esce dal buffer (la parte fuori viene scartata da PutPixel)
+;
+.data
+
+szMatrix1   db "ABCDEFGHIJKLMNOPQRSTUVWXYZ",0
+szMatrix2   db "0123456789 .,:-+=!?/()",0
+szMatrix3   db "ASMGRAPH 2026",0
+szMatrix4   db "Test 123 minuscole",0
+szMatrix5   db "OUTSIDE THE BUFFER",0
+
+.code
+
+TestMatrix proc pFB:DWORD
+	invoke  DrawStringMatrix, pFB, 10, 10, OFFSET szMatrix1, 00FFFFFFh          ; matrice
+    	invoke  DrawStringStroke, pFB, 10, 22, 1, OFFSET szMatrix1, 0000FFFFh       ; tratti, scala 1
+
+    	invoke  DrawStringMatrix, pFB, 10, 40, OFFSET szMatrix2, 00FFFFFFh
+    	invoke  DrawStringStroke, pFB, 10, 52, 1, OFFSET szMatrix2, 0000FFFFh
+
+    	; sovrapposizione: matrice in rosso, poi tratti in verde nello stesso punto
+    	invoke  DrawStringMatrix, pFB, 10, 80, OFFSET szMatrix3, 00FF0000h
+    	invoke  DrawStringStroke, pFB, 10, 80, 1, OFFSET szMatrix3, 0000FF00h
+
+    	invoke  DrawStringMatrix, pFB, 10, 110, OFFSET szMatrix4, 00FFFF00h
+
+    	; esce a destra dal buffer
+    	invoke  DrawStringMatrix, pFB, 560, 150, OFFSET szMatrix5, 00FF8000h
+	ret
+TestMatrix endp

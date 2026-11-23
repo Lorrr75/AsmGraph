@@ -1,30 +1,34 @@
 ; Prototipi di funzione per un facile accesso da tutto il progetto
 
 ; file WinMain.asm
-WinMain 			proto :DWORD, :DWORD, :DWORD, :DWORD
+WinMain 		proto :DWORD, :DWORD, :DWORD, :DWORD
 
 ; file RegisterWindowMainClass.asm
-RegisterWindowMainClass 	proto
+RegisterWindowMainClass proto
 
 ; file MainWndProc.asm
-MainWndProc 			proto :DWORD, :DWORD, :DWORD, :DWORD
+MainWndProc 		proto :DWORD, :DWORD, :DWORD, :DWORD
 
 ; file FrameBuffer.asm
-CreateFrameBuffer		proto :DWORD, :DWORD, :DWORD
-DestroyFrameBuffer		proto :DWORD
-ClearBuffer			proto :DWORD, :DWORD
-PutPixel			proto :DWORD, :DWORD, :DWORD, :DWORD 
-ReadPixel           		proto :DWORD, :DWORD, :DWORD
+CreateFrameBuffer	proto :DWORD, :DWORD, :DWORD
+DestroyFrameBuffer	proto :DWORD
+ClearBuffer		proto :DWORD, :DWORD
+PutPixel		proto :DWORD, :DWORD, :DWORD, :DWORD 
+ReadPixel           	proto :DWORD, :DWORD, :DWORD
 
 ; file Lines.asm
-DrawLineDDA			proto :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+DrawLineDDA		proto :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 
 ; file Text.asm
-DrawCharStroke			proto :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
-DrawStringStroke		proto :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+DrawCharStroke		proto :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+DrawStringStroke	proto :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 
+; file TextMatrix.asm
+DrawCharMatrix     	proto :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+DrawStringMatrix    	proto :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 
 ; file TestDraw.asm
-TestDraw            		proto :DWORD
-TestLines			proto :DWORD
-TestStroke			proto :DWORD
+TestDraw            	proto :DWORD
+TestLines		proto :DWORD
+TestStroke		proto :DWORD
+TestMatrix		proto :DWORD
