@@ -2,7 +2,7 @@
 
 Questa guida spiega come sono fatti i caratteri disegnati da `DrawCharMatrix` e `DrawStringMatrix`, e come ritoccarli o aggiungerne di nuovi.
 
-> *English version: coming soon.*
+> [English version](en/MatrixFont.md)
 
 Nel metodo a matrice (dot-matrix) ogni carattere è una piccola griglia di punti, **come un piccolo frame buffer**: disegnarlo significa copiare i punti accesi della griglia nel frame buffer. La dimensione del punto è fissa, quindi, a differenza del [metodo a tratti](StrokeFont.md), il carattere non si può ingrandire.
 

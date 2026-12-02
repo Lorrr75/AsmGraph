@@ -2,7 +2,7 @@
 
 Questa guida spiega come sono fatti i caratteri disegnati da `DrawCharStroke` e `DrawStringStroke`, e come aggiungerne di nuovi (per esempio le lettere minuscole) o ritoccare quelli esistenti.
 
-> *English version: coming soon.*
+> [English version](en/StrokeFont.md)
 
 Il metodo "a tratti" (stroke) descrive ogni carattere come una serie di segmenti, come i tratti di una penna. Ogni segmento viene tracciato con `DrawLineDDA`, e moltiplicando le coordinate per un fattore di scala il carattere si ingrandisce.
 

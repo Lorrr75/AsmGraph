@@ -2,7 +2,7 @@
 
 Libreria di **computer graphics scritta in Assembly x86 (MASM32)** per Windows, costruita seguendo, capitolo dopo capitolo, un testo classico sull'argomento.
 
-> *English version: coming soon.*
+> **Lingua:** italiano · [English](README.en.md)
 
 ## Obiettivo
 
@@ -68,9 +68,12 @@ Produce `AsmGraph.exe`. Il disegno di prova mostrato all'avvio si sceglie in `sr
 ```
 AsmGraph/
 ├── AsmGraph.asm        punto d'ingresso, include tutti gli altri sorgenti
+├── README.md           documentazione in italiano
+├── README.en.md        documentazione in inglese
 ├── make.bat            compila il programma principale
 ├── bin/                eseguibili di prova già compilati e istruzioni per riprodurli
-├── docs/               guide per creare nuovi caratteri (StrokeFont.md, MatrixFont.md)
+├── docs/               guide per creare nuovi caratteri (italiano: StrokeFont.md, MatrixFont.md)
+│   ├── en/             versioni inglesi delle guide
 │   └── img/            immagini per la documentazione
 ├── inc/                header comuni
 │   ├── CommonHeader.inc    include delle API Windows
@@ -110,7 +113,12 @@ Sviluppo **incrementale**: ogni funzione viene scritta e provata da sola prima d
 - [ ] Adattare la finestra alle dimensioni del buffer e gestire il ridimensionamento
 - [ ] Proseguire con il secondo capitolo del libro
 - [ ] Algoritmo di Bresenham (a conclusione del libro), con confronto con il DDA
-- [ ] Documentazione in italiano e in inglese
+- [x] Documentazione in italiano e in inglese
+- [ ] Tradurre in inglese i commenti nel codice (oggi in italiano)
+
+## Lingua della documentazione e del codice
+
+La documentazione è disponibile in italiano e in inglese (`README.md` / `README.en.md`, guide in `docs/` e `docs/en/`). **I commenti nel codice sorgente sono per ora in italiano** e verranno tradotti in inglese in futuro.
 
 ## Riferimenti
 

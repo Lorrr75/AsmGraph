@@ -1,5 +1,7 @@
 # Programmi di prova
 
+> [English version](README.en.md)
+
 Eseguibili già compilati per vedere i risultati senza installare nulla. Ogni programma è lo stesso AsmGraph, con un disegno di prova diverso attivo all'avvio. I test sono numerati in ordine cronologico di creazione: `test_N_nome.exe`.
 
 | Test | Eseguibile | Cosa mostra | Funzione di prova (in `src/TestDraw.asm`) |
