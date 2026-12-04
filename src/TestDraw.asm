@@ -168,3 +168,124 @@ TestMatrix proc pFB:DWORD
     	invoke  DrawStringMatrix, pFB, 560, 150, OFFSET szMatrix5, 00FF8000h
 	ret
 TestMatrix endp
+
+;
+; Autoverifica del display file (passo 1 del capitolo 2).
+;
+; Non disegna ancora nulla del display file (l'interprete arriva nel passo successivo):
+; scrive dei comandi, li rilegge e controlla che siano quelli attesi. Ogni controllo e' una
+; riga: verde con OK se e' giusto, rossa con ERRORE se non lo e'.
+;
+;   1. dopo DfReset il display file e' vuoto
+;   2. MoveAbs2 e LineAbs2 (Figura 2-13 del libro) registrano i comandi giusti
+;   3. LineRel2 somma lo spostamento alla posizione corrente della penna
+;   4. quando il display file e' pieno DfPutPoint rifiuta le istruzioni
+;
+
+DFT_X1  equ 3*FX_ONE/10             ; 0.3
+DFT_Y1  equ 7*FX_ONE/10             ; 0.7
+DFT_X2  equ 5*FX_ONE/10             ; 0.5
+DFT_Y2  equ 8*FX_ONE/10             ; 0.8
+DFT_DX  equ 1*FX_ONE/10             ; +0.1
+DFT_DY  equ -1*FX_ONE/10            ; -0.1
+
+.data
+
+szDfTitle   db "DISPLAY FILE: AUTOVERIFICA",0
+szDf1       db "1 DISPLAY FILE VUOTO",0
+szDf2       db "2 MOVE E LINE ASSOLUTI",0
+szDf3       db "3 LINE RELATIVO",0
+szDf4       db "4 DISPLAY FILE PIENO",0
+szDfOk      db "OK",0
+szDfErr     db "ERRORE",0
+
+.code
+
+;
+; DfShowResult - scrive una riga di risultato: verde con OK se flag e' diverso da zero,
+; rossa con ERRORE altrimenti
+;
+DfShowResult proc pFB:DWORD, y:DWORD, pLabel:DWORD, flag:DWORD
+
+	.IF flag != 0
+        	invoke  DrawStringStroke, pFB, 10, y, 2, pLabel, 0000FF00h
+        	add     eax, 26                             ; x iniziale + larghezza + spazio
+        	invoke  DrawStringStroke, pFB, eax, y, 2, OFFSET szDfOk, 0000FF00h
+    	.ELSE
+        	invoke  DrawStringStroke, pFB, 10, y, 2, pLabel, 00FF0000h
+        	add     eax, 26
+        	invoke  DrawStringStroke, pFB, eax, y, 2, OFFSET szDfErr, 00FF0000h
+    	.ENDIF
+	ret
+DfShowResult endp
+
+TestDisplayFile proc pFB:DWORD
+LOCAL op:SDWORD
+LOCAL px:SDWORD
+LOCAL py:SDWORD
+LOCAL r1:DWORD
+LOCAL r2:DWORD
+LOCAL r3:DWORD
+LOCAL r4:DWORD
+LOCAL lastRet:DWORD
+LOCAL i:DWORD
+
+	; --- 1) dopo il reset il display file e' vuoto ---
+	invoke	DfReset
+	mov	r1, 0
+	.IF g_dfFree == 0
+		mov	r1, 1
+	.ENDIF
+
+	; -- 2) MOVE e LINE assoluti: (0.3, 0.7) e poi (0.5, 0.8) ---
+	invoke	MoveAbs2, DFT_X1, DFT_Y1
+	invoke	LineAbs2, DFT_X2, DFT_Y2
+	mov	r2, 1
+	invoke	DfGetPoint, 0, ADDR op, ADDR px, ADDR py
+	.IF op != DF_OP_MOVE || px != DFT_X1 || py != DFT_Y1
+		mov	r2, 0
+	.ENDIF
+	invoke  DfGetPoint, 1, ADDR op, ADDR px, ADDR py
+    	.IF op != DF_OP_LINE || px != DFT_X2 || py != DFT_Y2
+       		mov     r2, 0
+    	.ENDIF
+
+    	; --- 3) LINE relativo: la penna e' in (0.5, 0.8), quindi arriva in (0.6, 0.7) ---
+    	invoke  LineRel2, DFT_DX, DFT_DY
+    	mov     r3, 1
+    	.IF g_dfFree != 3
+        	mov     r3, 0
+    	.ENDIF
+    	invoke  DfGetPoint, 2, ADDR op, ADDR px, ADDR py
+    	mov     eax, DFT_X2
+    	add     eax, DFT_DX                             ; x attesa
+    	mov     edx, DFT_Y2
+    	add     edx, DFT_DY                             ; y attesa
+    	.IF op != DF_OP_LINE || px != eax || py != edx
+        	mov     r3, 0
+    	.ENDIF
+
+    	; --- 4) display file pieno: dopo DF_SIZE istruzioni l'inserimento deve fallire ---
+    	invoke  DfReset
+   	mov     i, 0
+   	mov     lastRet, 1
+    	.WHILE i < DF_SIZE + 10
+        	invoke  MoveAbs2, 0, 0
+        	mov     lastRet, eax
+        	inc     i
+    	.ENDW
+    	mov     r4, 0
+    	.IF g_dfFree == DF_SIZE && lastRet == 0
+        	mov     r4, 1
+    	.ENDIF
+    	invoke  DfReset                                 ; lascia il display file vuoto
+
+    	; --- risultati ---
+    	invoke  DrawStringStroke, pFB, 10, 10, 3, OFFSET szDfTitle, 00FFFFFFh
+    	invoke  DfShowResult, pFB,  60, OFFSET szDf1, r1
+    	invoke  DfShowResult, pFB,  90, OFFSET szDf2, r2
+    	invoke  DfShowResult, pFB, 120, OFFSET szDf3, r3
+    	invoke  DfShowResult, pFB, 150, OFFSET szDf4, r4
+	ret
+TestDisplayFile endp
+

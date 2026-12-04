@@ -18,6 +18,7 @@ Fase iniziale, ma già funzionante: finestra Win32, frame buffer a 32 bit, pixel
 ![Test delle linee](docs/img/test_lines.png)
 ![Test dei caratteri a tratti](docs/img/test_3_stroke.png)
 ![Test dei caratteri a matrice di punti](docs/img/test_4_matrix.png)
+![Autotest display file](docs/img/test_5_displayfile.png)
 
 ## Provalo subito
 
@@ -29,6 +30,8 @@ Nella cartella [`bin`](bin) trovi quattro programmi di prova già compilati:
 | `bin/test_2_lines.exe` | Una raggiera di linee dal centro in tutte le direzioni (orizzontali, verticali, diagonali, inclinazioni intermedie), un punto singolo e due linee che escono dal buffer. |
 | `bin/test_3_stroke.exe` | Caratteri a tratti: alfabeto, cifre e punteggiatura a scale diverse (da 1 a 10) e una frase che esce dal buffer. |
 | `bin/test_4_matrix.exe` | Caratteri a matrice di punti: confronto con i tratti a scala 1, sovrapposizione dei due metodi (se coincidono si vede solo il verde), minuscole e una frase che esce dal buffer. |
+| `bin/test_5_displayfile.exe` | Autotest del display file in lettura e scrittura | `TestDisplayFile` |
+
 
 > Gli eseguibili non sono firmati digitalmente: Windows SmartScreen o l'antivirus potrebbero mostrare un avviso, come accade per molti programmi di piccoli sviluppatori. Se preferisci non eseguirli, compila tu stesso i sorgenti: in [`bin/README.md`](bin/README.md) trovi come riprodurre ciascun programma di prova.
 

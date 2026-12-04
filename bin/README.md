@@ -10,6 +10,7 @@ Eseguibili già compilati per vedere i risultati senza installare nulla. Ogni pr
 | 2 | `test_2_lines.exe` | Una raggiera di linee dal centro in tutte le direzioni, un punto singolo e due linee che escono dal buffer (`DrawLineDDA`) | `TestLines` |
 | 3 | `test_3_stroke.exe` | Caratteri a tratti: alfabeto, cifre e punteggiatura a scale da 1 a 10 e una frase che esce dal buffer (`DrawStringStroke`) | `TestStroke` |
 | 4 | `test_4_matrix.exe` | Caratteri a matrice di punti confrontati con i tratti a scala 1, sovrapposizione dei due metodi, minuscole e una frase che esce dal buffer (`DrawStringMatrix`) | `TestMatrix` |
+| 5 | `test_5_displayfile.exe` | Autotest del display file in lettura e scrittura | `TestDisplayFile` |
 
 ## Come riprodurli
 

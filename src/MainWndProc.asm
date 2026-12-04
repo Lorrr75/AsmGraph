@@ -32,7 +32,8 @@ LOCAL	ps:PAINTSTRUCT
 ;		invoke 	TestDraw, ADDR g_fb		; richiama i test di disegno			[Test   1] test_1_pixel.exe
 ;		invoke 	TestLines, ADDR g_fb		; richiama i test disegno linee			[Test   2] test_2_lines.exe
 ;		invoke 	TestStroke, ADDR g_fb		; richiama il test di disegno caratteri 	[Test	3] test_3_stroke.exe
-		invoke	TestMatrix, ADDR g_fb		; richiama il test di disegno dei caratteri	[Test	4] test_4_matrix.exe
+;		invoke	TestMatrix, ADDR g_fb		; richiama il test di disegno dei caratteri	[Test	4] test_4_matrix.exe
+		invoke	TestDisplayFile, ADDR g_fb	; richiama l'auto test del display file		[Test	5] test_5_displayfile.exe
 
 	.ELSEIF uMsg == WM_PAINT			; messaggio di ridisegno della finestra
 		invoke	BeginPaint, hWnd, ADDR ps

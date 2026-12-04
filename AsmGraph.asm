@@ -19,6 +19,8 @@ include inc\structs.inc			; Qui ci saranno tutte le strutture
 include inc\globals.inc			; Qui ci saranno tutte le variabili globali del programma
 include inc\StrokeFont.inc		; Qui ci saranno i font da disegnare
 include inc\MatrixFont.inc		; Qui ci saranno i font da disegnare
+include inc\DisplayFile.inc		; Qui ci saranno tutte le strutture riguardanti il display file
+
 
 .code
 
@@ -47,6 +49,7 @@ include src\FrameBuffer.asm		; funzioni operanti sul frame buffer
 include src\Lines.asm			; funzioni disegno linee
 include src\Text.asm			; funzione di disegno caratteri a tratti sul frame buffer
 include src\TextMatrix.asm		; funzione di disegno dei caratteri a matrixw sul frame buffer
+include src\DisplayFile.asm		; funzioni per la gestione del display file
 
 
 include src\TestDraw.asm		; funzioni di test di disegno

@@ -10,6 +10,7 @@ Precompiled executables to see the results without installing anything. Every pr
 | 2 | `test_2_lines.exe` | A fan of lines from the centre in every direction, a single point and two lines that go outside the buffer (`DrawLineDDA`) | `TestLines` |
 | 3 | `test_3_stroke.exe` | Stroke characters: alphabet, digits and punctuation at scales 1 to 10 and a sentence that goes outside the buffer (`DrawStringStroke`) | `TestStroke` |
 | 4 | `test_4_matrix.exe` | Dot-matrix characters compared with the stroke characters at scale 1, overlay of the two methods, lowercase letters and a sentence that goes outside the buffer (`DrawStringMatrix`) | `TestMatrix` |
+| 5 | `test_5_displayfile.exe` | Self-test of the display for file reading and writing | `TestDisplayFile` |
 
 ## How to reproduce them
 
