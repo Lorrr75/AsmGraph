@@ -289,3 +289,128 @@ LOCAL i:DWORD
 	ret
 TestDisplayFile endp
 
+;
+; Prova dell'interprete (passo 2 del capitolo 2). Da incollare in fondo a TestDraw.asm.
+;
+; Tre passate sullo stesso display file, ognuna con un colore diverso:
+;   1. una cornice (azzurra) dal punto (0,0) al punto (1,1): i quattro lati devono combaciare con
+;      i bordi del buffer, con il tetto delle case rivolto verso l'alto (la y normalizzata va in su)
+;   2. una linea (magenta) che esce dal buffer dal bordo superiore: deve essere tagliata mantenendo
+;      l'inclinazione (con il "clamp" del libro verrebbe deformata)
+;   3. le tre case della Figura 2-10 (bianche), disegnate con soli comandi relativi
+;
+;
+; La sottoprocedura HOUSE del libro: parte dalla posizione corrente della penna, che diventa
+; l'angolo in basso a sinistra, e disegna parete sinistra, tetto, parete destra e pavimento.
+;
+
+House proc
+	invoke	LineRel2, 0, FRAC(2, 10)
+	invoke	LineRel2, FRAC(1, 10), FRAC(1, 10)
+	invoke	LineRel2, FRAC(1, 10), FRAC(-1, 10)
+	invoke	LineRel2, 0, FRAC(-2, 10)
+	invoke	LineRel2, FRAC(-2, 10), 0
+	ret
+House endp
+
+TestHouses proc pFB:DWORD
+	
+	; --- 1) cornice ---
+	invoke	DfReset
+	invoke	MoveAbs2, 0, 0
+	invoke	LineAbs2, FX_ONE, 0
+	invoke	LineAbs2, FX_ONE, FX_ONE
+	invoke	LineAbs2, 0, FX_ONE
+	invoke	LineAbs2, 0, 0
+	mov	g_lineColor, 0000FFFFh
+	invoke	Interpret, pFB, 0, g_dfFree
+
+	; --- 2) linea che esce dal buffer: da (0.5, 0.6) a (1.3, 1.3) ---
+	invoke	DfReset
+	invoke	MoveAbs2, FRAC(5, 10), FRAC(6, 10)
+	invoke	LineAbs2, FRAC(13, 10), FRAC(13, 10)
+	mov	g_lineColor, 00FF00FFh
+	invoke	Interpret, pFB, 0, g_dfFree
+
+	; --- 3) tre case, ognuna con una MOVE assoluta e la stessa sottoprocedura ---
+	invoke	DfReset
+	invoke	MoveAbs2, FRAC(1,10), FRAC(2, 10)
+	invoke	House
+	invoke  MoveAbs2, FRAC(4,10), FRAC(2,10)
+	invoke  House
+    	invoke  MoveAbs2, FRAC(7,10), FRAC(2,10)
+    	invoke  House
+    	mov     g_lineColor, 00FFFFFFh                      ; bianco
+    	invoke  Interpret, pFB, 0, g_dfFree
+
+	invoke	DfReset				; lascia il display vuoto
+	ret
+TestHouses endp
+
+;
+; Prova del controllo del display (passo 3 del capitolo 2). Da incollare in fondo a TestDraw.asm.
+;
+; Una casa si muove lungo il basso dello schermo, ridisegnata a ogni colpo di un timer
+; (circa 30 ms) ricostruendo il display file e chiamando MakePictureCurrent:
+;
+;   - fotogrammi 0..69: prima di ogni disegno si chiama NewFrame, quindi lo schermo viene
+;     cancellato: si vede UNA casa bianca che si sposta
+;   - fotogrammi 70..139: NewFrame non viene chiamato (tranne all'inizio), quindi i disegni
+;     si sommano: la casa gialla lascia una scia di case
+;   - poi il ciclo ricomincia
+;
+; Per usarlo servono: la chiamata TestFramesStart in WM_CREATE e, in MainWndProc, il ramo
+; WM_TIMER che chiama TestFramesTick.
+;
+.data?
+
+g_testTick  DWORD ?                                     ; numero del fotogramma corrente (0..139)
+
+.code
+
+TestFramesStart proc hWnd:DWORD
+	mov	g_testTick, 0
+	invoke	DfInitialize
+	invoke	SetTimer, hWnd, 1, 30, NULL		; un WM_TIMER ogni 30 ms circa
+	ret
+TestFramesStart endp
+
+TestFramesTick proc pFB:DWORD
+LOCAL	tick:DWORD
+LOCAL	xpos:SDWORD
+
+	; fotogramma corrente e prossimo
+	mov	eax, g_testTick
+	.IF eax >= 140
+		xor	eax, eax		; il ciclo ricomincia
+	.ENDIF
+	mov	tick, eax
+	inc	eax
+	mov	g_testTick, eax
+
+	; fase 1 (e primo fotogramma della fase 2): schermo pulito prima di disegnare
+	.IF tick <= 70
+		invoke	NewFrame
+	.ENDIF
+
+	; posizione della casa: 0.01 per fotogramma, ripartendo da 0 nella fase 2
+	mov	eax, tick
+	.IF eax >= 70
+		sub	eax, 70
+	.ENDIF
+	imul	eax, FX_ONE/100
+	mov	xpos, eax
+
+	; colore: bianco nella fase 1, giallo nella fase 2
+	mov	g_lineColor, 00FFFFFFh
+	.IF tick >= 70
+		mov	g_lineColor, 00FFFF00h
+	.ENDIF
+
+	; ricostruisce il display file e lo mostra
+	invoke	MoveAbs2, xpos, FRAC(2,10)
+	invoke	House
+	invoke	MakePictureCurrent, pFB
+	ret
+TestFramesTick endp
+

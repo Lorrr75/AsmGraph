@@ -37,14 +37,31 @@ LineAbs2            	proto :DWORD, :DWORD
 MoveRel2            	proto :DWORD, :DWORD
 LineRel2            	proto :DWORD, :DWORD
 
+; file Interpreter.asm
+NdcToPixelX         proto :DWORD, :SDWORD
+NdcToPixelY         proto :DWORD, :SDWORD
+DoMove              proto :DWORD, :SDWORD, :SDWORD
+DoLine              proto :DWORD, :SDWORD, :SDWORD
+Interpret           proto :DWORD, :DWORD, :DWORD
+
+; file DisplayControl.asm
+NewFrame            proto
+Display             proto
+DfInitialize        proto
+MakePictureCurrent  proto :DWORD
+
 
 
 
 
 
 ; file TestDraw.asm
-TestDraw            	proto :DWORD
-TestLines		proto :DWORD
-TestStroke		proto :DWORD
-TestMatrix		proto :DWORD
-TestDisplayFile		proto :DWORD
+TestDraw           proto :DWORD
+TestLines	   proto :DWORD
+TestStroke	   proto :DWORD
+TestMatrix	   proto :DWORD
+TestDisplayFile	   proto :DWORD
+TestHouses         proto :DWORD
+House              proto
+TestFramesStart    proto :DWORD
+TestFramesTick     proto :DWORD

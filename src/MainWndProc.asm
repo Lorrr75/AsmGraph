@@ -22,6 +22,10 @@ LOCAL	ps:PAINTSTRUCT
 			ret
 		.ENDIF
 
+		; memorizza handle della finestra per il display
+		mov	eax, hWnd
+		mov	g_hWndDisplay, eax
+
 		; buffer creato correttamente
 		invoke ClearBuffer, ADDR g_fb, 00000000h	; pulisce tutto il frame buffer scrivendo uno sfondo nero
 		
@@ -33,7 +37,9 @@ LOCAL	ps:PAINTSTRUCT
 ;		invoke 	TestLines, ADDR g_fb		; richiama i test disegno linee			[Test   2] test_2_lines.exe
 ;		invoke 	TestStroke, ADDR g_fb		; richiama il test di disegno caratteri 	[Test	3] test_3_stroke.exe
 ;		invoke	TestMatrix, ADDR g_fb		; richiama il test di disegno dei caratteri	[Test	4] test_4_matrix.exe
-		invoke	TestDisplayFile, ADDR g_fb	; richiama l'auto test del display file		[Test	5] test_5_displayfile.exe
+;		invoke	TestDisplayFile, ADDR g_fb	; richiama l'auto test del display file		[Test	5] test_5_displayfile.exe
+;		invoke TestHouses, ADDR g_fb		; richiama l'interprete del display file	[Test   6] test_6_houses.exe
+		invoke TestFramesStart, hWnd		; richiama il test del controllo del display	[Test   7] test_7_frames.exe
 
 	.ELSEIF uMsg == WM_PAINT			; messaggio di ridisegno della finestra
 		invoke	BeginPaint, hWnd, ADDR ps
@@ -41,13 +47,16 @@ LOCAL	ps:PAINTSTRUCT
 		invoke	EndPaint, hWnd, ADDR ps
 		ret
 		
-	.ELSEIF uMsg == WM_COMMAND			; messaggio comandi della finestra
-
 	.ELSEIF uMsg == WM_CLOSE
 		invoke	DestroyWindow, hWnd
 
-	.ELSEIF uMsg == WM_SIZE
+	.ELSEIF uMsg == WM_TIMER
+		invoke	TestFramesTick, ADDR g_fb		; attivazione ad ogni tick del timer
+		xor	eax, eax
+		ret
 
+	.ELSEIF uMsg == WM_SIZE
+	.ELSEIF uMsg == WM_COMMAND			; messaggio comandi della finestra
 	.ELSEIF uMsg == WM_NOTIFY
 	.ELSEIF uMsg == WM_MOVE
 	.ELSEIF uMsg == WM_MOUSEMOVE
@@ -60,7 +69,6 @@ LOCAL	ps:PAINTSTRUCT
 	.ELSEIF uMsg == WM_KEYDOWN
 	.ELSEIF uMsg == WM_KEYUP
 	.ELSEIF uMsg == WM_CHAR
-	.ELSEIF uMsg == WM_TIMER
 	.ELSE
 		invoke DefWindowProc, hWnd, uMsg, wParam, lParam
 		ret

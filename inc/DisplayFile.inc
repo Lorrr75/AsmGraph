@@ -36,7 +36,6 @@ DFINSTR struct
 DFINSTR ends
 
 .data?
+
 g_df        DFINSTR DF_SIZE dup(<>)	; il display file
-g_dfFree    DWORD   ?			; prossima cella libera = numero di istruzioni presenti
-g_dfPenX    SDWORD  ?			; posizione corrente della penna (16.16)
-g_dfPenY    SDWORD  ?
+

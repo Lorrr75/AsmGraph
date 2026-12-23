@@ -50,6 +50,9 @@ include src\Lines.asm			; funzioni disegno linee
 include src\Text.asm			; funzione di disegno caratteri a tratti sul frame buffer
 include src\TextMatrix.asm		; funzione di disegno dei caratteri a matrixw sul frame buffer
 include src\DisplayFile.asm		; funzioni per la gestione del display file
+include src\Interpreter.asm		; funzioni dell'interprete del display file
+include src\DisplayControl.asm		; funzioni del Controllo dell'interprete
+
 
 
 include src\TestDraw.asm		; funzioni di test di disegno
